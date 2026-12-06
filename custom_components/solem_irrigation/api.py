@@ -64,9 +64,11 @@ _INPUTS_MARKER = "var inputs = "
 # The label the user typed for a sensor is not in ``var inputs`` (whose ``name``
 # is empty); it is rendered into the settings form instead:
 #   <input … name="sensor-name" value="Flowmeter" data-input-id="abc…" />
-# Match the whole tag first, then pull the attributes out, so attribute order
-# does not matter.
-_SENSOR_NAME_TAG_RE = re.compile(r"<input[^>]*\bname=\"sensor-name\"[^>]*>")
+# Find the whole tag first, then pull the attributes out, so attribute order
+# does not matter. The tag is found by splitting on ``>`` rather than with one
+# regex like ``<input[^>]*\bname="sensor-name"[^>]*>``: that backtracks, and a
+# crafted page made it run for minutes while holding the event loop.
+_SENSOR_NAME_ATTR_RE = re.compile(r"\bname=\"sensor-name\"")
 _VALUE_ATTR_RE = re.compile(r"\bvalue=\"([^\"]*)\"")
 _INPUT_ID_ATTR_RE = re.compile(r"\bdata-input-id=\"([a-f0-9]{24})\"")
 
@@ -197,10 +199,25 @@ def _extract_js_array(html: str, marker: str) -> list[Any] | None:
     return value if isinstance(value, list) else None
 
 
+def _sensor_name_tags(html: str) -> list[str]:
+    """Every ``<input …>`` tag with ``name="sensor-name"``, in linear time.
+
+    A tag runs from an ``<input`` to the next ``>``. When several ``<input``
+    share that ``>``, the first one starts the tag, as a leftmost regex match
+    would.
+    """
+    tags: list[str] = []
+    for chunk in html.split(">")[:-1]:
+        start = chunk.find("<input")
+        if start != -1 and _SENSOR_NAME_ATTR_RE.search(chunk, start + len("<input")):
+            tags.append(chunk[start:] + ">")
+    return tags
+
+
 def _extract_input_labels(html: str) -> dict[str, str]:
     """Map input id -> the label the user gave that sensor in the web app."""
     labels: dict[str, str] = {}
-    for tag in _SENSOR_NAME_TAG_RE.findall(html):
+    for tag in _sensor_name_tags(html):
         input_id = _INPUT_ID_ATTR_RE.search(tag)
         value = _VALUE_ATTR_RE.search(tag)
         if input_id and value and value.group(1).strip():
