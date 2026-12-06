@@ -1,6 +1,7 @@
 """Tests for the MySOLEM API client."""
 
 import json
+import time
 from unittest.mock import AsyncMock, MagicMock
 
 import aiohttp
@@ -159,6 +160,58 @@ def test_extract_input_labels_tolerates_attribute_order():
     """Attributes may appear in any order around name="sensor-name"."""
     html = f'<input data-input-id="{"c" * 24}" value="Compteur" name="sensor-name">'
     assert _extract_input_labels(html) == {"c" * 24: "Compteur"}
+
+
+def test_extract_input_labels_tag_ends_at_first_closing_bracket():
+    """A tag runs from ``<input`` to the next ``>``; a later name is not its own."""
+    html = (
+        f'<input value="Flowmeter" data-input-id="{"a" * 24}" />'
+        '<p>x</p><input name="sensor-name" />'
+    )
+    assert _extract_input_labels(html) == {}
+
+
+def test_extract_input_labels_first_input_before_a_bracket_counts():
+    """Two ``<input`` before one ``>``: the tag starts at the first of them."""
+    html = (
+        f'<input data-input-id="{"d" * 24}" '
+        '<input name="sensor-name" value="Pluvio" >'
+    )
+    assert _extract_input_labels(html) == {"d" * 24: "Pluvio"}
+
+
+def test_extract_input_labels_needs_a_closing_bracket():
+    """An ``<input`` that never closes is not a tag."""
+    html = f'<input name="sensor-name" value="Rain" data-input-id="{"e" * 24}"'
+    assert _extract_input_labels(html) == {}
+
+
+def test_extract_input_labels_word_boundary_before_name():
+    """``name=`` must start a word, as in ``data-name=``; ``xname=`` is not it."""
+    html = (
+        f'<input xname="sensor-name" value="No" data-input-id="{"f" * 24}" />'
+        f'<input data-name="sensor-name" value="Yes" data-input-id="{"0" * 24}" />'
+    )
+    assert _extract_input_labels(html) == {"0" * 24: "Yes"}
+
+
+@pytest.mark.parametrize(
+    "hostile",
+    [
+        "<input" * 20_000,  # never closed: quadratic with a backtracking regex
+        '<input name="sensor-name"' * 1_600,  # cubic with a backtracking regex
+        '<input name="sensor-name"' * 1_600 + ">",
+    ],
+)
+def test_extract_input_labels_is_linear_on_hostile_html(hostile):
+    """A crafted page cannot stall the event loop: the scan is linear.
+
+    With ``<input[^>]*\\bname="sensor-name"[^>]*>`` these inputs took from
+    seconds to minutes, holding the GIL (and so all of Home Assistant).
+    """
+    started = time.perf_counter()
+    _extract_input_labels(hostile)
+    assert time.perf_counter() - started < 0.5
 
 
 # -- user id parsing ----------------------------------------------------------
