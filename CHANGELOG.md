@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **A crafted module page can no longer stall Home Assistant.** The sensor
+  labels were scraped with `<input[^>]*\bname="sensor-name"[^>]*>`, which
+  backtracks: a page with many unclosed `<input` tags took seconds to minutes
+  to scan, holding the event loop (and so all of Home Assistant) at every
+  setup and program refresh. Tags are now found by splitting on `>`, in linear
+  time, with the same results as before.
+
 ## [0.12.1] - 2026-11-13
 
 ### Fixed
