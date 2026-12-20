@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-20
+
+Thanks to [@strjya](https://github.com/strjya) for the contribution.
+
 ### Security
 
 - **A crafted module page can no longer stall Home Assistant.** The sensor
@@ -15,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to scan, holding the event loop (and so all of Home Assistant) at every
   setup and program refresh. Tags are now found by splitting on `>`, in linear
   time, with the same results as before.
+  ([#27](https://github.com/antitoine/ha-solem-irrigation/pull/27))
 
 ## [0.12.1] - 2026-11-13
 
@@ -498,7 +503,8 @@ instead of ~11 per-station/per-program controls.
 - Optimistic state updates with a delayed reconcile to cope with LoRa latency.
 - English and French translations.
 
-[Unreleased]: https://github.com/antitoine/ha-solem-irrigation/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/antitoine/ha-solem-irrigation/compare/v0.12.2...HEAD
+[0.12.2]: https://github.com/antitoine/ha-solem-irrigation/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/antitoine/ha-solem-irrigation/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/antitoine/ha-solem-irrigation/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/antitoine/ha-solem-irrigation/compare/v0.10.0...v0.11.0
