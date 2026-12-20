@@ -29,9 +29,10 @@ dev = [
 dev = [
     "aiohttp>=3.9",
     "aioresponses>=0.7.8",
-    # Dev/test only: forces pytest-homeassistant-custom-component to a build that
-    # pins Home Assistant >= 2026.9, where `via_device_id` exists. The integration
-    # itself declares no requirements.
+    # Dev/test only: matches the minimum Home Assistant version supported by the
+    # integration (where `via_device_id` and `probatio` exist); `pytest-homeassistant`
+    # pins the exact Core version used in tests. The integration itself declares no
+    # requirements.
     "homeassistant>=2026.9.0",
     "python-dotenv>=1.2.1",
     "pytest-cov",

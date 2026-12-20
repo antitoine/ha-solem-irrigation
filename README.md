@@ -169,12 +169,12 @@ old one can then be deleted from its device page.
 
 ## Installation
 
+<!-- ha-marketplace:exclude-start -->
 ### Home Assistant Marketplace / HACS (recommended)
 
 This integration is not in the default catalog, so add it as a **custom
 repository**:
 
-<!-- ha-marketplace:exclude-start -->
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=antitoine&repository=ha-solem-irrigation&category=integration)
 
 1. In Home Assistant, go to **Settings → Marketplace** (or **HACS** on HA
