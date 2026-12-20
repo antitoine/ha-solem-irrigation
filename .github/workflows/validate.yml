@@ -2,7 +2,9 @@ name: Validate
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
   schedule:
     # Re-run periodically so breakage from new Home Assistant / HACS releases
