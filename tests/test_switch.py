@@ -2,8 +2,8 @@
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import probatio
 import pytest
-import voluptuous as vol
 from homeassistant.components.switch import SwitchDeviceClass
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed,
@@ -436,7 +436,7 @@ async def test_push_and_backup_services(hass, coordinator, module):
     ],
 )
 def test_set_program_schedule_schema_coerces(data):
-    validated = vol.Schema(switch_module._SET_PROGRAM_SCHEDULE_SCHEMA)(data)
+    validated = probatio.Schema(switch_module._SET_PROGRAM_SCHEDULE_SCHEMA)(data)
     assert validated["push"] is True
     if "weekdays" in data:
         assert validated["weekdays"] == ["mon"]
@@ -474,5 +474,5 @@ def test_set_program_schedule_schema_coerces(data):
     ],
 )
 def test_set_program_schedule_schema_rejects(data):
-    with pytest.raises(vol.Invalid):
-        vol.Schema(switch_module._SET_PROGRAM_SCHEDULE_SCHEMA)(data)
+    with pytest.raises(probatio.Invalid):
+        probatio.Schema(switch_module._SET_PROGRAM_SCHEDULE_SCHEMA)(data)

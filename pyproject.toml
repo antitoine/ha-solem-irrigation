@@ -18,7 +18,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = [
-    "pytest-homeassistant-custom-component",
+    "pytest-homeassistant>=2026.12.0",
     "pytest",
     "ruff",
     "mypy",
@@ -29,9 +29,10 @@ dev = [
 dev = [
     "aiohttp>=3.9",
     "aioresponses>=0.7.8",
-    # Dev/test only: forces pytest-homeassistant-custom-component to a build that
-    # pins Home Assistant >= 2026.9, where `via_device_id` exists. The integration
-    # itself declares no requirements.
+    # Dev/test only: matches the minimum Home Assistant version supported by the
+    # integration (where `via_device_id` and `probatio` exist); `pytest-homeassistant`
+    # pins the exact Core version used in tests. The integration itself declares no
+    # requirements.
     "homeassistant>=2026.9.0",
     "python-dotenv>=1.2.1",
     "pytest-cov",
@@ -53,11 +54,13 @@ ignore = ["PLR0913"]
 testpaths = ["tests"]
 norecursedirs = [".git", "config"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["."]
 markers = [
     "integration: tests that require real MySOLEM credentials (skipped without a .env)",
 ]
-addopts = "--cov=custom_components.solem_irrigation --cov-report=term-missing"
+# Let Home Assistant install its httpx alias before respx is imported.
+addopts = "-p no:respx --cov=custom_components.solem_irrigation --cov-report=term-missing"
 
 [tool.coverage.run]
 source = ["custom_components/solem_irrigation"]

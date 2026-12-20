@@ -1,6 +1,7 @@
 {
   "domain": "solem_irrigation",
   "name": "SOLEM Irrigation",
+  "categories": ["garden_plants"],
   "codeowners": ["@antitoine"],
   "config_flow": true,
   "documentation": "https://github.com/antitoine/ha-solem-irrigation",

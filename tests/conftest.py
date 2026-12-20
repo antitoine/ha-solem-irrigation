@@ -49,7 +49,7 @@ aioresponses.core.ClientResponse = _MockedClientResponse
 
 try:
     from pytest_socket import enable_socket, socket_allow_hosts
-except ImportError:  # pragma: no cover - pytest-socket always present via PHCC
+except ImportError:  # pragma: no cover - present via pytest-homeassistant
 
     def enable_socket():
         """No-op when pytest-socket is unavailable."""
@@ -58,17 +58,11 @@ except ImportError:  # pragma: no cover - pytest-socket always present via PHCC
         """No-op when pytest-socket is unavailable."""
 
 
-# The real resolver, captured before pytest-homeassistant-custom-component
-# replaces it with one that refuses every host name ("DNS resolution disabled
-# in tests"). ``socket_allow_hosts`` below resolves the allowed names through
-# it, so the live tests could not even start.
+# The real resolver, captured before pytest-homeassistant replaces it with one
+# that refuses every host name ("DNS resolution disabled in tests").
+# ``socket_allow_hosts`` below resolves the allowed names through it, so the
+# live tests could not even start.
 _REAL_GETADDRINFO = socket.getaddrinfo
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
-    """Enable loading of the custom integration in every test."""
-    yield
 
 
 @pytest.fixture(autouse=True)
@@ -81,6 +75,3 @@ def allow_socket_fixture(request):
             ["127.0.0.1", "localhost", "::1", "mysolem.com", "us.mysolem.com"],
             allow_unix_socket=True,
         )
-
-
-pytest_plugins = "pytest_homeassistant_custom_component"

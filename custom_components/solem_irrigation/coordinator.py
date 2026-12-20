@@ -943,9 +943,9 @@ class SolemDataUpdateCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]
                     len(module.raw_inputs),
                     sorted(
                         {
-                            record.get("type")
+                            input_type
                             for record in module.raw_inputs
-                            if record.get("type") is not None
+                            if (input_type := record.get("type")) is not None
                         }
                     ),
                     len(module.flow_meters),
@@ -1231,10 +1231,10 @@ class SolemDataUpdateCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]
         for turbine in module.turbines:
             # No record means the window fetch failed. Keep the last reading
             # rather than let today's total drop to nothing.
-            if (record := by_id.get(turbine.id)) is None:
+            if (turbine_record := by_id.get(turbine.id)) is None:
                 continue
             self.turbine_readings[turbine.id] = _compute_turbine_reading(
-                record,
+                turbine_record,
                 now,
                 day_start,
                 turbine.interval,

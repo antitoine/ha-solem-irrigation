@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/antitoine/ha-solem-irrigation/actions/workflows/validate.yml/badge.svg)](https://github.com/antitoine/ha-solem-irrigation/actions/workflows/validate.yml)
 [![Test](https://github.com/antitoine/ha-solem-irrigation/actions/workflows/test.yml/badge.svg)](https://github.com/antitoine/ha-solem-irrigation/actions/workflows/test.yml)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![HA Marketplace / HACS](https://img.shields.io/badge/HA%20Marketplace%20%2F%20HACS-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-donate-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/antitoine)
 
@@ -169,18 +169,21 @@ old one can then be deleted from its device page.
 
 ## Installation
 
-### HACS (recommended)
+<!-- ha-marketplace:exclude-start -->
+### Home Assistant Marketplace / HACS (recommended)
 
-This integration is not in the HACS default store, so add it as a **custom
+This integration is not in the default catalog, so add it as a **custom
 repository**:
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=antitoine&repository=ha-solem-irrigation&category=integration)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=antitoine&repository=ha-solem-irrigation&category=integration)
 
-1. In HACS, open the **⋮** menu (top right) → **Custom repositories**.
+1. In Home Assistant, go to **Settings → Marketplace** (or **HACS** on HA
+   2026.9–2026.10), open the **⋮** menu (top right) → **Custom repositories**.
 2. Repository: `https://github.com/antitoine/ha-solem-irrigation` — Category:
    **Integration** — click **Add**.
 3. Search for **SOLEM Irrigation**, open it, and click **Download**.
 4. **Restart Home Assistant.**
+<!-- ha-marketplace:exclude-end -->
 
 ### Manual
 
