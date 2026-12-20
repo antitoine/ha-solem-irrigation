@@ -3,6 +3,7 @@
 from unittest.mock import MagicMock
 
 import pytest
+from homeassistant.helpers.typing import UNDEFINED
 
 from custom_components.solem_irrigation.const import DOMAIN, MANUFACTURER
 from custom_components.solem_irrigation.coordinator import (
@@ -38,14 +39,14 @@ def test_device_info_basic(coordinator):
     entity = SolemModuleEntity(coordinator, module)
 
     info = entity.device_info
-    assert info["identifiers"] == {(DOMAIN, "m1")}
-    assert info["manufacturer"] == MANUFACTURER
-    assert info["model"] == "LR-IS Pro"
-    assert info["serial_number"] == "SER1"
+    assert info.identifiers == {(DOMAIN, "m1")}
+    assert info.manufacturer == MANUFACTURER
+    assert info.model == "LR-IS Pro"
+    assert info.serial_number == "SER1"
     # The gateway link lives in `async_setup_entry`, not here: `via_device_id`
     # needs a registry id, and a bad one is a hard error in the device registry.
-    assert "via_device" not in info
-    assert "via_device_id" not in info
+    assert info.via_device is UNDEFINED
+    assert info.via_device_id is UNDEFINED
 
 
 def test_device_info_blank_serial_is_none(coordinator):
@@ -54,7 +55,7 @@ def test_device_info_blank_serial_is_none(coordinator):
     coordinator.modules = {"m1": module}
     entity = SolemModuleEntity(coordinator, module)
 
-    assert entity.device_info["serial_number"] is None
+    assert entity.device_info.serial_number is None
 
 
 def test_available_tracks_module_presence(coordinator):

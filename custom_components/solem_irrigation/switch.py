@@ -24,7 +24,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-import voluptuous as vol
+import probatio
 from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -75,25 +75,25 @@ from .coordinator import (
 from .entity import SolemModuleEntity
 
 # Bounded, which also refuses inf and nan.
-_SOAK_MINUTES = vol.All(
-    vol.Coerce(float), vol.Range(min=0, max=schedule.MINUTES_PER_DAY)
+_SOAK_MINUTES = probatio.All(
+    probatio.Coerce(float), probatio.Range(min=0, max=schedule.MINUTES_PER_DAY)
 )
-_STATION_MINUTES = vol.All(
-    vol.Coerce(float), vol.Range(min=0, max=schedule.MAX_STATION_MINUTES)
+_STATION_MINUTES = probatio.All(
+    probatio.Coerce(float), probatio.Range(min=0, max=schedule.MAX_STATION_MINUTES)
 )
 
-_WINDOW_SCHEMA = vol.Schema(
+_WINDOW_SCHEMA = probatio.Schema(
     {
-        vol.Required("start"): cv.string,
-        vol.Required("end"): cv.string,
-        vol.Optional("soak_on_minutes"): _SOAK_MINUTES,
-        vol.Optional("soak_off_minutes"): _SOAK_MINUTES,
+        probatio.Required("start"): cv.string,
+        probatio.Required("end"): cv.string,
+        probatio.Optional("soak_on_minutes"): _SOAK_MINUTES,
+        probatio.Optional("soak_off_minutes"): _SOAK_MINUTES,
     }
 )
 
 _SET_PROGRAM_SCHEDULE_SCHEMA: VolDictType = {
-    vol.Required(ATTR_PROGRAM): cv.string,
-    vol.Optional(ATTR_SCHEDULE_TYPE): vol.In(
+    probatio.Required(ATTR_PROGRAM): cv.string,
+    probatio.Optional(ATTR_SCHEDULE_TYPE): probatio.In(
         [
             schedule.SCHEDULE_TYPE_WEEKLY,
             schedule.SCHEDULE_TYPE_EVEN_DAYS,
@@ -102,23 +102,23 @@ _SET_PROGRAM_SCHEDULE_SCHEMA: VolDictType = {
             schedule.SCHEDULE_TYPE_INTERVAL,
         ]
     ),
-    vol.Optional(ATTR_WEEKDAYS): vol.All(
-        cv.ensure_list, [vol.In(schedule.WEEKDAY_KEYS)]
+    probatio.Optional(ATTR_WEEKDAYS): probatio.All(
+        cv.ensure_list, [probatio.In(schedule.WEEKDAY_KEYS)]
     ),
-    vol.Optional(ATTR_EVERY_DAYS): vol.All(
-        vol.Coerce(int), vol.Range(min=1, max=schedule.MAX_INTERVAL_DAYS)
+    probatio.Optional(ATTR_EVERY_DAYS): probatio.All(
+        probatio.Coerce(int), probatio.Range(min=1, max=schedule.MAX_INTERVAL_DAYS)
     ),
-    vol.Optional(ATTR_OFFSET_DAYS): vol.All(
-        vol.Coerce(int), vol.Range(min=0, max=schedule.MAX_OFFSET_DAYS)
+    probatio.Optional(ATTR_OFFSET_DAYS): probatio.All(
+        probatio.Coerce(int), probatio.Range(min=0, max=schedule.MAX_OFFSET_DAYS)
     ),
-    vol.Optional(ATTR_WATER_BUDGET): vol.All(
-        vol.Coerce(int), vol.Range(min=0, max=schedule.MAX_WATER_BUDGET)
+    probatio.Optional(ATTR_WATER_BUDGET): probatio.All(
+        probatio.Coerce(int), probatio.Range(min=0, max=schedule.MAX_WATER_BUDGET)
     ),
-    vol.Optional(ATTR_ENABLED): cv.boolean,
-    vol.Optional(ATTR_START_TIMES): vol.All(cv.ensure_list, [cv.string]),
-    vol.Optional(ATTR_DURATIONS): {cv.string: _STATION_MINUTES},
-    vol.Optional(ATTR_WINDOWS): vol.All(cv.ensure_list, [_WINDOW_SCHEMA]),
-    vol.Optional(ATTR_PUSH, default=True): cv.boolean,
+    probatio.Optional(ATTR_ENABLED): cv.boolean,
+    probatio.Optional(ATTR_START_TIMES): probatio.All(cv.ensure_list, [cv.string]),
+    probatio.Optional(ATTR_DURATIONS): {cv.string: _STATION_MINUTES},
+    probatio.Optional(ATTR_WINDOWS): probatio.All(cv.ensure_list, [_WINDOW_SCHEMA]),
+    probatio.Optional(ATTR_PUSH, default=True): cv.boolean,
 }
 
 # The controller-level actions are the Irrigation enabled switch's. A program
@@ -155,9 +155,9 @@ async def async_setup_entry(
     platform.async_register_entity_service(
         SERVICE_SET_ENABLED,
         {
-            vol.Required(ATTR_ENABLED): cv.boolean,
-            vol.Optional(ATTR_DAYS): vol.All(
-                vol.Coerce(int), vol.Range(min=0, max=MAX_RAIN_DELAY_DAYS)
+            probatio.Required(ATTR_ENABLED): cv.boolean,
+            probatio.Optional(ATTR_DAYS): probatio.All(
+                probatio.Coerce(int), probatio.Range(min=0, max=MAX_RAIN_DELAY_DAYS)
             ),
         },
         "async_set_enabled",
@@ -166,11 +166,12 @@ async def async_setup_entry(
     platform.async_register_entity_service(
         SERVICE_RUN,
         {
-            vol.Required(ATTR_MODE): vol.In(RUN_MODES),
-            vol.Optional(ATTR_PROGRAM): cv.string,
-            vol.Optional(ATTR_STATION): cv.string,
-            vol.Optional(ATTR_DURATION): vol.All(
-                vol.Coerce(int), vol.Range(min=MIN_RUN_MINUTES, max=MAX_RUN_MINUTES)
+            probatio.Required(ATTR_MODE): probatio.In(RUN_MODES),
+            probatio.Optional(ATTR_PROGRAM): cv.string,
+            probatio.Optional(ATTR_STATION): cv.string,
+            probatio.Optional(ATTR_DURATION): probatio.All(
+                probatio.Coerce(int),
+                probatio.Range(min=MIN_RUN_MINUTES, max=MAX_RUN_MINUTES),
             ),
         },
         "async_handle_run",
@@ -190,7 +191,7 @@ async def async_setup_entry(
     )
     platform.async_register_entity_service(
         SERVICE_CREATE_BACKUP,
-        {vol.Optional(ATTR_NAME): cv.string},
+        {probatio.Optional(ATTR_NAME): cv.string},
         "async_create_backup",
         entity_device_classes=_CONTROLLER_SWITCH,
     )
@@ -274,26 +275,26 @@ class SolemEnableSwitch(SolemModuleEntity, SwitchEntity, RestoreEntity):
                 raise ServiceValidationError(
                     "The 'program' field is required when mode is 'program'."
                 )
-            resolved = module.find_program(program)
-            if resolved is None:
+            resolved_program = module.find_program(program)
+            if resolved_program is None:
                 raise ServiceValidationError(f"Unknown program: {program}")
-            await coordinator.async_command_run_program(module, resolved)
+            await coordinator.async_command_run_program(module, resolved_program)
             return
         # mode == MODE_STATION
         if not station:
             raise ServiceValidationError(
                 "The 'station' field is required when mode is 'station'."
             )
-        resolved = module.find_station(station)
-        if resolved is None:
+        resolved_station = module.find_station(station)
+        if resolved_station is None:
             raise ServiceValidationError(f"Unknown station: {station}")
         if duration is not None:
             # Explicit duration becomes this station's remembered default.
-            await coordinator.async_set_run_minutes(resolved.id, duration)
+            await coordinator.async_set_run_minutes(resolved_station.id, duration)
             minutes = duration
         else:
-            minutes = coordinator.get_run_minutes(resolved.id)
-        await coordinator.async_command_run_station(module, resolved, minutes)
+            minutes = coordinator.get_run_minutes(resolved_station.id)
+        await coordinator.async_command_run_station(module, resolved_station, minutes)
 
     async def async_set_program_schedule(self, **kwargs: Any) -> None:
         """Handle the ``solem_irrigation.set_program_schedule`` service."""
