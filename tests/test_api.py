@@ -174,8 +174,7 @@ def test_extract_input_labels_tag_ends_at_first_closing_bracket():
 def test_extract_input_labels_first_input_before_a_bracket_counts():
     """Two ``<input`` before one ``>``: the tag starts at the first of them."""
     html = (
-        f'<input data-input-id="{"d" * 24}" '
-        '<input name="sensor-name" value="Pluvio" >'
+        f'<input data-input-id="{"d" * 24}" <input name="sensor-name" value="Pluvio" >'
     )
     assert _extract_input_labels(html) == {"d" * 24: "Pluvio"}
 
