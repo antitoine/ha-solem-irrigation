@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **When the programs were last pushed.** The *Schedule* sensor has a new
+  `programming_sent_at` attribute: the time MySOLEM last recorded a push to the
+  controller. `pending_push` alone cannot tell a push that went out from an
+  edit that never reached MySOLEM, as it is false in both cases.
+
 ## [0.12.2] - 2026-12-20
 
 Thanks to [@strjya](https://github.com/strjya) for the contribution.

@@ -1441,8 +1441,10 @@ class SolemDataUpdateCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]
         Times are in Home Assistant's time zone: the module record carries no
         time zone of its own. The result holds ``next_run``, a summary of every
         program under ``programs``, the ``occurrences`` due from local midnight
-        today through tomorrow (capped), and whether MySOLEM holds edits the
-        controller has not received (``pending_push``). A controller that is
+        today through tomorrow (capped), whether MySOLEM holds edits the
+        controller has not received (``pending_push``), and when the programs
+        were last pushed to it (``programming_sent_at``, the cloud's own
+        timestamp, None if it never recorded a push). A controller that is
         off, or an LR-AG station under a rain delay, has no runs, but its
         programs are still listed. ``{}`` for an unknown module.
         """
@@ -1524,6 +1526,7 @@ class SolemDataUpdateCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]
             "occurrences": occurrences[:MAX_SCHEDULE_OCCURRENCES],
             "pending_push": module_id in self.pending_local_push
             or _programming_out_of_sync(module.raw),
+            "programming_sent_at": module.raw.get("programmingSentAt"),
         }
 
     def _apply_optimistic_watering(self, module_id: str, **fields: Any) -> None:
