@@ -9,6 +9,7 @@ import pytest
 from aioresponses import aioresponses
 
 from custom_components.solem_irrigation.api import (
+    REQUEST_TIMEOUT,
     SolemApiClient,
     SolemAuthError,
     SolemConnectionError,
@@ -283,6 +284,60 @@ async def test_login_modules_fetch_network_error():
             m.get(f"{BASE}/modules", exception=aiohttp.ClientError("boom"))
             with pytest.raises(SolemConnectionError):
                 await client.async_login()
+
+
+# -- timeouts -----------------------------------------------------------------
+# aiohttp raises a bare TimeoutError, not a ClientError, when a server accepts
+# the connection and then never answers.
+
+
+async def test_login_timeout_raises_connection_error():
+    """A /login that never answers surfaces as a connection error."""
+    async with aiohttp.ClientSession() as session:
+        client = _client(session)
+        with aioresponses() as m:
+            m.post(f"{BASE}/login", exception=TimeoutError())
+            with pytest.raises(SolemConnectionError, match="timed out"):
+                await client.async_login()
+
+
+async def test_login_modules_fetch_timeout():
+    """A /modules that never answers surfaces as a connection error."""
+    async with aiohttp.ClientSession() as session:
+        client = _client(session)
+        with aioresponses() as m:
+            m.post(f"{BASE}/login", body="no id")
+            m.get(f"{BASE}/modules", exception=TimeoutError())
+            with pytest.raises(SolemConnectionError, match="timed out"):
+                await client.async_login()
+
+
+async def test_request_timeout_raises_connection_error():
+    """Any other request that never answers does too, naming the request."""
+    async with aiohttp.ClientSession() as session:
+        client = _client(session)
+        client._user_id = USER_ID
+        with aioresponses() as m:
+            m.get(f"{BASE}/modules/m1", exception=TimeoutError())
+            with pytest.raises(SolemConnectionError, match="GET /modules/m1 timed out"):
+                await client._request_text("GET", "/modules/m1")
+
+
+async def test_every_request_is_bounded():
+    """No call is left on aiohttp's default of 5 minutes."""
+    async with aiohttp.ClientSession() as session:
+        client = _client(session)
+        with aioresponses() as m:
+            m.post(f"{BASE}/login", body="no id")
+            m.get(f"{BASE}/modules", body=f'let userId = "{USER_ID}"')
+            m.get(f"{BASE}/modules/m1", body="ok")
+            await client._ensure_login()
+            await client._request_text("GET", "/modules/m1")
+        calls = [call for made in m.requests.values() for call in made]
+
+    assert len(calls) == 3
+    assert all(call.kwargs["timeout"] == REQUEST_TIMEOUT for call in calls)
+    assert REQUEST_TIMEOUT.total == 30
 
 
 # -- reads --------------------------------------------------------------------
