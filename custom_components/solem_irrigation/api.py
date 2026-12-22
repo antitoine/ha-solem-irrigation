@@ -54,6 +54,10 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# Without one, aiohttp waits 5 minutes for a server that accepted the connection
+# but never answers: as long as the poll interval, and as long for a stop.
+REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=30)
+
 # const userId = "abc123…"
 _USERID_RE = re.compile(r'userId\s*=\s*["\']([a-f0-9]{24})["\']')
 # let module = { … }  (a balanced object is extracted starting from the brace)
@@ -264,8 +268,12 @@ class SolemApiClient:
             "country-select": self._region,
         }
         try:
-            async with self._session.post(f"{self._base}/login", data=payload) as resp:
+            async with self._session.post(
+                f"{self._base}/login", data=payload, timeout=REQUEST_TIMEOUT
+            ) as resp:
                 html = await resp.text()
+        except TimeoutError as err:
+            raise SolemConnectionError("Login request timed out") from err
         except aiohttp.ClientError as err:
             raise SolemConnectionError(f"Login request failed: {err}") from err
 
@@ -288,8 +296,12 @@ class SolemApiClient:
 
     async def _fetch_user_id(self) -> str | None:
         try:
-            async with self._session.get(f"{self._base}/modules") as resp:
+            async with self._session.get(
+                f"{self._base}/modules", timeout=REQUEST_TIMEOUT
+            ) as resp:
                 html = await resp.text()
+        except TimeoutError as err:
+            raise SolemConnectionError("Loading /modules timed out") from err
         except aiohttp.ClientError as err:
             raise SolemConnectionError(f"Could not load /modules: {err}") from err
         return self._parse_user_id(html)
@@ -692,7 +704,12 @@ class SolemApiClient:
         url = f"{self._base}{path}"
         try:
             async with self._session.request(
-                method, url, data=data, json=json_body, headers=headers
+                method,
+                url,
+                data=data,
+                json=json_body,
+                headers=headers,
+                timeout=REQUEST_TIMEOUT,
             ) as resp:
                 text = await resp.text()
                 # An expired session bounces us to the login page.
@@ -725,6 +742,8 @@ class SolemApiClient:
                     _retry=False,
                 )
             raise SolemConnectionError(f"{method} {path} failed: {err}") from err
+        except TimeoutError as err:
+            raise SolemConnectionError(f"{method} {path} timed out") from err
         except aiohttp.ClientError as err:
             raise SolemConnectionError(f"{method} {path} failed: {err}") from err
 
