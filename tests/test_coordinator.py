@@ -2594,6 +2594,19 @@ async def test_schedule_overview_pending_push(coordinator):
     assert coordinator.schedule_overview("m1")["pending_push"] is False
 
 
+async def test_schedule_overview_programming_sent_at(coordinator):
+    """The cloud's timestamp of the last push, None before the first one."""
+    coordinator.modules = {"m1": _scheduled()}
+    module = coordinator.modules["m1"]
+    assert coordinator.schedule_overview("m1")["programming_sent_at"] is None
+
+    module.raw["programmingSentAt"] = "2026-10-02T10:00:00.000Z"
+    assert (
+        coordinator.schedule_overview("m1")["programming_sent_at"]
+        == "2026-10-02T10:00:00.000Z"
+    )
+
+
 async def test_reread_with_undecodable_program_keeps_everything(coordinator):
     m1 = _module(id="m1", raw={"typeIsWatering": True, "programmingUpdatedAt": T0})
     page = AsyncMock(

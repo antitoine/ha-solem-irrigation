@@ -226,7 +226,8 @@ pool integration, not this one.)
   programming change, which is checked on every poll, and before every edit
   from Home Assistant, so an edit never overwrites one made in MySOLEM since. Times use Home Assistant's time zone, as the module record carries none.
   `pending_push` is true while MySOLEM holds edits the controller has not
-  received yet.
+  received yet, and `programming_sent_at` is when MySOLEM last recorded a push
+  to it, so an automation can check that a push it asked for went out.
 - An agricultural **LR-AG** works like any controller, with these differences:
   it can water several stations at once, so several of its valves can be open
   together, *Watering station* lists them all, and closing a valve stops only
