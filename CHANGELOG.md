@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **One MySOLEM request that hangs no longer makes every entity unavailable.**
+  Requests had no time limit of their own, so a server that accepted the
+  connection but never answered held a poll, or a stop command, for aiohttp's
+  default of 5 minutes. The timeout was then not recognised as a connection
+  problem: it failed the whole poll, or the whole setup without a retry.
+  Requests now give up after 30 seconds, and a timeout is handled like any
+  other connection error: the module concerned keeps its last reading and the
+  others are still polled.
+
 ## [0.12.2] - 2026-12-20
 
 Thanks to [@strjya](https://github.com/strjya) for the contribution.
